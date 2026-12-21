@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gymog</title>
+  <link rel="icon" type="image/png" href="/favicon.svg?v=1" />
+  <link rel="stylesheet" href="/static/style.css?v=6" />
+</head>
+<body>
+  <div id="loadingScreen" class="loading-screen" role="status" aria-live="polite">
+    <div class="loading-content">
+      <div class="loading-emblem" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 8v8M4 10v4M18 8v8M20 10v4M6 12h12" />
+          <path d="M8 9v6M16 9v6" />
+        </svg>
+      </div>
+      <div class="loading-brand">Gymog <span>YOUR TRAINING LOG</span></div>
+      <div class="loading-spinner" aria-hidden="true"></div>
+      <h2 id="loadingTitle">Loading your workouts</h2>
+      <p id="loadingMessage">Reading your training log…</p>
+      <div class="loading-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+      <button id="retryLoadBtn" class="btn-secondary hidden">Try again</button>
+    </div>
+  </div>
+
+  <div id="app" class="app hidden" aria-busy="true">
+    <!-- Header -->
+    <header class="header-box">
+      <div class="header-top">
+        <div>
+          <h1 class="brand">Gymog</h1>
+          <p class="greeting" id="userGreeting"></p>
+        </div>
+        <button class="icon-btn" id="openSettingsBtn" title="Settings" aria-label="Settings">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Search Bar -->
+    <div class="search-wrap">
+      <input type="text" id="searchInput" class="input" placeholder="Search exercises or notes..." />
+    </div>
+    <div id="appStatus" class="info-text hidden" role="status" aria-live="polite"></div>
+
+    <!-- Collapsible Calendar Dropdown -->
+    <section class="card">
+      <button class="dropdown-toggle" id="calendarToggleBtn" aria-expanded="false">
+        <span id="calendarToggleLabel">Calendar</span>
+        <span class="chevron" id="calendarChevron">▼</span>
+      </button>
+      <div class="calendar-body hidden" id="calendarBody">
+        <div class="calendar-nav">
+          <button class="btn-ghost" id="prevMonthBtn">◀</button>
+          <span id="calendarMonthLabel" class="month-label"></span>
+          <button class="btn-ghost" id="nextMonthBtn">▶</button>
+        </div>
+        <div class="calendar-weekdays">
+          <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+        </div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+      </div>
+    </section>
+
+    <!-- Workout Log Feed -->
+    <section class="feed-section">
+      <div class="feed-header">
+        <h2 id="feedTitle">Today's Log</h2>
+        <button class="btn-ghost hidden" id="clearDateFilterBtn">Show All</button>
+      </div>
+      <div id="workoutList" class="workout-list"></div>
+    </section>
+  </div>
+
+  <!-- Draggable Floating AI Button -->
+  <button id="aiFab" class="ai-fab" title="AI Workout Logger" aria-label="Open AI Logger">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m12 3 1.8 6.2L20 11l-6.2 1.8L12 19l-1.8-6.2L4 11l6.2-1.8L12 3Z" />
+      <path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z" />
+    </svg>
+    <span class="sr-only">Open AI logger</span>
+  </button>
+
+  <!-- Onboarding Modal -->
+  <div class="modal-backdrop hidden" id="onboardingModal">
+    <div class="modal">
+      <h2 class="modal-title">Welcome to Gymog</h2>
+      <p class="modal-sub">Your API key is sent to the gymog backend for storage.</p>
+      <label class="label">Your Name</label>
+      <input type="text" id="onboardName" class="input" placeholder="Enter your name" />
+      <label class="label">Gemini API Key</label>
+      <input type="password" id="onboardKey" class="input" placeholder="AIza..." />
+      <div class="error-text hidden" id="onboardError"></div>
+      <div class="modal-actions">
+        <button class="btn-primary" id="onboardSaveBtn">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Logger Modal -->
+  <div class="modal-backdrop hidden" id="aiModal">
+    <div class="modal ai-modal">
+      <div class="ai-modal-heading">
+        <div class="ai-dialog-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m12 3 1.8 6.2L20 11l-6.2 1.8L12 19l-1.8-6.2L4 11l6.2-1.8L12 3Z" />
+            <path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z" />
+          </svg>
+        </div>
+        <div class="ai-modal-title">
+          <span class="ai-eyebrow">GYMOG AI LOGGER</span>
+          <h2 class="modal-title">Log a workout</h2>
+        </div>
+        <button class="icon-btn" id="closeAiModalBtn" aria-label="Close workout logger">✕</button>
+      </div>
+      <p class="ai-description">Tell Gymog what you trained. It will organize your exercises, sets, reps, and weights.</p>
+      <textarea id="aiInput" class="textarea ai-textarea" rows="5" maxlength="1200" placeholder="Example: Squats, 3 sets of 5 at 80 kg. Then incline dumbbell press, 3 sets of 10..."></textarea>
+      <div class="ai-example">
+        <span>TIP</span>
+        <p>Include weights, reps, and any notes you want to remember.</p>
+      </div>
+      <div class="error-text hidden" id="aiError"></div>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="aiCancelBtn">Cancel</button>
+        <button class="btn-primary ai-submit" id="aiSubmitBtn">
+          <span class="ai-submit-spinner hidden" aria-hidden="true"></span>
+          <span id="aiSubmitLabel">Parse &amp; Save</span>
+        </button>
+      </div>
+      <p class="ai-footnote">Your workout is saved to your Gymog log.</p>
+    </div>
+  </div>
+
+  <!-- Exercise Detail / Edit / History Modal -->
+  <div class="modal-backdrop hidden" id="exerciseModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 class="modal-title" id="exerciseModalTitle">Exercise</h2>
+        <button class="icon-btn" id="closeExerciseModalBtn">✕</button>
+      </div>
+      <div class="tabs">
+        <button class="tab active" id="tabEditBtn">Edit</button>
+        <button class="tab" id="tabHistoryBtn">History</button>
+      </div>
+
+      <div id="exerciseEditPane">
+        <label class="label">Exercise Name</label>
+        <input type="text" id="editExerciseName" class="input" />
+        <label class="label">Notes</label>
+        <input type="text" id="editExerciseNotes" class="input" placeholder="Optional notes" />
+        <label class="label" for="editSetCount">Number of sets</label>
+        <input type="number" id="editSetCount" class="input" min="0" max="100" step="1" value="0" />
+        <div class="sets-header">
+          <label class="label" style="margin:0;">Sets</label>
+          <button class="btn-ghost" id="addSetBtn">+ Add Set</button>
+        </div>
+        <div id="editSetsList" class="sets-edit-list"></div>
+        <div class="modal-actions space-between">
+          <button class="btn-danger" id="deleteExerciseBtn">Delete</button>
+          <div class="row-gap">
+            <button class="btn-secondary" id="cancelExerciseEditBtn">Cancel</button>
+            <button class="btn-primary" id="saveExerciseEditBtn">Save</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="exerciseHistoryPane" class="hidden">
+        <div id="exerciseHistoryList" class="history-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop hidden" id="settingsModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 class="modal-title">Settings</h2>
+        <button class="icon-btn" id="closeSettingsBtn">✕</button>
+      </div>
+      <div class="settings-list">
+        <button class="settings-item" id="openApiKeyDialogBtn">
+          <span>API Key</span>
+          <span class="badge" id="apiKeyStatusBadge">Not Set</span>
+        </button>
+        <button class="settings-item" id="exportDataBtn">
+          <span>Export Data (gymog.json)</span>
+        </button>
+        <label class="settings-item file-label">
+          <span>Import Data (.json)</span>
+          <input type="file" id="importFileInput" accept=".json,application/json" hidden />
+        </label>
+        <button class="settings-item danger-text" id="clearDataBtn">
+          <span>Clear All Data</span>
+        </button>
+      </div>
+      <div class="confirm-box hidden" id="clearConfirmBox">
+        <p>Delete all saved workouts permanently?</p>
+        <div class="row-gap">
+          <button class="btn-secondary" id="cancelClearBtn">Cancel</button>
+          <button class="btn-danger" id="confirmClearBtn">Confirm Clear</button>
+        </div>
+      </div>
+      <div class="info-text hidden" id="settingsMessage"></div>
+    </div>
+  </div>
+
+  <!-- API Key Dialog -->
+  <div class="modal-backdrop hidden" id="apiKeyModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 class="modal-title">Gemini API Key</h2>
+        <button class="icon-btn" id="closeApiKeyModalBtn">✕</button>
+      </div>
+      <label class="label">Name</label>
+      <input type="text" id="configNameInput" class="input" placeholder="Your name" />
+      <label class="label">API Key</label>
+      <input type="password" id="configKeyInput" class="input" placeholder="Enter new API key" />
+      <div class="error-text hidden" id="apiKeyError"></div>
+      <div class="modal-actions space-between">
+        <div class="row-gap">
+          <button class="btn-secondary" id="cancelApiKeyBtn">Cancel</button>
+          <button class="btn-primary" id="saveApiKeyBtn">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="/static/code.js?v=4" defer></script>
+</body>
+</html>
