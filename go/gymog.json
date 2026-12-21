@@ -1,0 +1,44 @@
+{
+  "dates": {
+    "2026-12-21": {
+      "17:47": {
+        "exercises": []
+      },
+      "17:53": {
+        "exercises": []
+      },
+      "18:07": {
+        "exercises": [
+          {
+            "extra": {
+              "has_extra": false,
+              "params": {}
+            },
+            "name": "Squats",
+            "notes": "",
+            "sets": [
+              {
+                "reps": "10",
+                "weight": "80kg"
+              },
+              {
+                "reps": "10",
+                "weight": "80kg"
+              },
+              {
+                "reps": "10",
+                "weight": "80kg"
+              }
+            ]
+          }
+        ],
+        "time": "18:07"
+      }
+    }
+  },
+  "user": {
+    "age": "0",
+    "name": "Zealous",
+    "weight": "0"
+  }
+}
