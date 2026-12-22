@@ -1,11 +1,14 @@
 package gymog
 
 import (
+	"embed"
 	stdjson "encoding/json"
 	"fmt"
 	json "gymog/json"
+	"io/fs"
 	"net/http"
 	"os"
+	"path/filepath"
 	"strconv"
 	"sync"
 	"time"
@@ -14,9 +17,10 @@ import (
 )
 
 type Gymog struct {
-	mu     sync.RWMutex
-	path   string
-	secret []byte
+	mu      sync.RWMutex
+	path    string
+	secret  []byte
+	baseDir string
 }
 
 type UserDetails struct {
@@ -26,28 +30,72 @@ type UserDetails struct {
 	APIKey string  `json:"api_key"`
 }
 
+//go:embed web
+var webFiles embed.FS
+
 func main() {
+	StartServer("./data")
+}
+
+func StartServer(dataDir string) {
 	gin.SetMode(gin.ReleaseMode)
 	router := gin.Default()
-	// Initialize the Gymog instance
-	router.Static("/static", "../web/static")
-	gymog := &Gymog{path: "./gymog.json", mu: sync.RWMutex{}, secret: []byte("gymlog-secret-key")}
 
-	file, err := os.OpenFile(gymog.path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0644)
-	if err != nil {
-		fmt.Println("Failed to create file:", err)
+	// Ensure dataDir exists and put gymog.json inside it
+	if err := os.MkdirAll(dataDir, 0755); err != nil {
+		fmt.Println("Failed to create data dir:", err)
+	}
+	jsonPath := filepath.Join(dataDir, "gymog.json")
+
+	gymog := &Gymog{
+		path:    jsonPath,
+		baseDir: dataDir,
+		mu:      sync.RWMutex{},
+		secret:  []byte("gymlog-secret-key"),
 	}
 
-	defer func(file *os.File) {
-		err := file.Close()
-		if err != nil {
+	// Create gymog.json only if it doesn't exist yet (safe close)
+	file, err := os.OpenFile(gymog.path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0644)
+	if err != nil {
+		if !os.IsExist(err) {
+			fmt.Println("Failed to create file:", err)
+		}
+	} else {
+		if err := file.Close(); err != nil {
 			fmt.Println("Failed to close file:", err)
 		}
-	}(file)
+	}
 
-	router.StaticFile("/", "../web/code.html")
-	router.StaticFile("/favicon.svg", "../web/gymog.png")
+	// Serve /static from embedded web/static
+	staticSub, err := fs.Sub(webFiles, "web/static")
+	if err != nil {
+		fmt.Println("Failed to load embedded static files:", err)
+	} else {
+		router.StaticFS("/static", http.FS(staticSub))
+	}
+
+	// Serve / and /favicon.svg from embedded web/
+	router.GET("/", func(c *gin.Context) {
+		data, err := webFiles.ReadFile("web/code.html")
+		if err != nil {
+			c.String(http.StatusInternalServerError, "Failed to load code.html")
+			return
+		}
+		c.Data(http.StatusOK, "text/html; charset=utf-8", data)
+	})
+
+	router.GET("/favicon.svg", func(c *gin.Context) {
+		data, err := webFiles.ReadFile("web/gymog.png")
+		if err != nil {
+			c.Status(http.StatusNotFound)
+			return
+		}
+		c.Data(http.StatusOK, "image/png", data)
+	})
+
+	// Serve writable gymog.json from dataDir
 	router.StaticFile("/gymog.json", gymog.path)
+
 	router.POST("/user-details", gymog.postUserDetails)
 	router.POST("/update-exercises-details/:date/:time", gymog.UpdateExercisesDetails)
 	router.POST("/add-exercises-details", gymog.PostExercisesDetails)
@@ -55,10 +103,11 @@ func main() {
 	router.GET("/export-data", gymog.ExportData)
 	router.POST("/import-data", gymog.ImportData)
 
-	go func() {
-		_ = router.Run("127.0.0.1:8080")
-	}()
 	fmt.Println("Server is running on port 8080!")
+	// Blocking call (MainActivity already runs StartServer in a background Thread)
+	if err := router.Run("127.0.0.1:8080"); err != nil {
+		fmt.Println("Server failed:", err)
+	}
 }
 
 func (g *Gymog) postUserDetails(c *gin.Context) {
@@ -84,7 +133,7 @@ func (g *Gymog) postUserDetails(c *gin.Context) {
 	if err != nil {
 		return
 	}
-	err = SaveKey(user.APIKey, g.secret)
+	err = SaveKey(user.APIKey, g.secret, g.baseDir)
 	if err != nil {
 		return
 	}
@@ -103,7 +152,7 @@ func (g *Gymog) PostExercisesDetails(c *gin.Context) {
 		return
 	}
 
-	apiKey, err := LoadKey(g.secret)
+	apiKey, err := LoadKey(g.secret, g.baseDir)
 	if err != nil {
 		fmt.Println("Failed to load API key:", err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal Server Error"})
@@ -160,7 +209,7 @@ func (g *Gymog) UpdateExercisesDetails(c *gin.Context) {
 }
 
 func (g *Gymog) GetApiKeyStatus(c *gin.Context) {
-	_, err := LoadKey(g.secret)
+	_, err := LoadKey(g.secret, g.baseDir)
 	if err != nil {
 		fmt.Println("Failed to load API key:", err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal Server Error"})

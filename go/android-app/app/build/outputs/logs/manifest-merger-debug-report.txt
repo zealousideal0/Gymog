@@ -1,0 +1,66 @@
+-- Merging decision tree log ---
+manifest
+ADDED from /home/Projects/Gymog/go/android-app/app/src/main/AndroidManifest.xml:1:1-24:12
+INJECTED from /home/Projects/Gymog/go/android-app/app/src/main/AndroidManifest.xml:1:1-24:12
+INJECTED from /home/Projects/Gymog/go/android-app/app/src/main/AndroidManifest.xml:1:1-24:12
+INJECTED from /home/Projects/Gymog/go/android-app/app/src/main/AndroidManifest.xml:1:1-24:12
+MERGED from [gymog.aar] /tmp/gradle-home/caches/9.9.3/transforms/7d294052deb69cc0a6796ae198fe1b7f/transformed/gymog/AndroidManifest.xml:1:1-2:50
+	package
+		INJECTED from /home/Projects/Gymog/go/android-app/app/src/main/AndroidManifest.xml
+	android:versionName
+		INJECTED from /home/Projects/Gymog/go/android-app/app/src/main/AndroidManifest.xml
+	android:versionCode
+		INJECTED from /home/Projects/Gymog/go/android-app/app/src/main/AndroidManifest.xml
+	xmlns:android
+		ADDED from /home/Projects/Gymog/go/android-app/app/src/main/AndroidManifest.xml:1:11-69
+uses-permission#android.permission.INTERNET
+ADDED from /home/Projects/Gymog/go/android-app/app/src/main/AndroidManifest.xml:2:5-67
+	android:name
+		ADDED from /home/Projects/Gymog/go/android-app/app/src/main/AndroidManifest.xml:2:22-64
+uses-permission#android.permission.WRITE_EXTERNAL_STORAGE
+ADDED from /home/Projects/Gymog/go/android-app/app/src/main/AndroidManifest.xml:3:5-5:38
+	android:maxSdkVersion
+		ADDED from /home/Projects/Gymog/go/android-app/app/src/main/AndroidManifest.xml:5:9-35
+	android:name
+		ADDED from /home/Projects/Gymog/go/android-app/app/src/main/AndroidManifest.xml:4:9-65
+application
+ADDED from /home/Projects/Gymog/go/android-app/app/src/main/AndroidManifest.xml:6:5-23:19
+INJECTED from /home/Projects/Gymog/go/android-app/app/src/main/AndroidManifest.xml:6:5-23:19
+	android:extractNativeLibs
+		INJECTED from /home/Projects/Gymog/go/android-app/app/src/main/AndroidManifest.xml
+	android:label
+		ADDED from /home/Projects/Gymog/go/android-app/app/src/main/AndroidManifest.xml:7:9-30
+	android:roundIcon
+		ADDED from /home/Projects/Gymog/go/android-app/app/src/main/AndroidManifest.xml:10:9-42
+	android:icon
+		ADDED from /home/Projects/Gymog/go/android-app/app/src/main/AndroidManifest.xml:11:9-37
+	android:theme
+		ADDED from /home/Projects/Gymog/go/android-app/app/src/main/AndroidManifest.xml:8:9-72
+	android:usesCleartextTraffic
+		ADDED from /home/Projects/Gymog/go/android-app/app/src/main/AndroidManifest.xml:9:9-44
+activity#com.gymog.app.MainActivity
+ADDED from /home/Projects/Gymog/go/android-app/app/src/main/AndroidManifest.xml:14:9-21:20
+	android:exported
+		ADDED from /home/Projects/Gymog/go/android-app/app/src/main/AndroidManifest.xml:16:13-36
+	android:name
+		ADDED from /home/Projects/Gymog/go/android-app/app/src/main/AndroidManifest.xml:15:13-41
+intent-filter#action:name:android.intent.action.MAIN+category:name:android.intent.category.LAUNCHER
+ADDED from /home/Projects/Gymog/go/android-app/app/src/main/AndroidManifest.xml:17:13-20:29
+action#android.intent.action.MAIN
+ADDED from /home/Projects/Gymog/go/android-app/app/src/main/AndroidManifest.xml:18:17-69
+	android:name
+		ADDED from /home/Projects/Gymog/go/android-app/app/src/main/AndroidManifest.xml:18:25-66
+category#android.intent.category.LAUNCHER
+ADDED from /home/Projects/Gymog/go/android-app/app/src/main/AndroidManifest.xml:19:17-77
+	android:name
+		ADDED from /home/Projects/Gymog/go/android-app/app/src/main/AndroidManifest.xml:19:27-74
+uses-sdk
+INJECTED from /home/Projects/Gymog/go/android-app/app/src/main/AndroidManifest.xml reason: use-sdk injection requested
+INJECTED from /home/Projects/Gymog/go/android-app/app/src/main/AndroidManifest.xml
+INJECTED from /home/Projects/Gymog/go/android-app/app/src/main/AndroidManifest.xml
+MERGED from [gymog.aar] /tmp/gradle-home/caches/9.9.3/transforms/7d294052deb69cc0a6796ae198fe1b7f/transformed/gymog/AndroidManifest.xml:2:1-39
+MERGED from [gymog.aar] /tmp/gradle-home/caches/9.9.3/transforms/7d294052deb69cc0a6796ae198fe1b7f/transformed/gymog/AndroidManifest.xml:2:1-39
+	android:targetSdkVersion
+		INJECTED from /home/Projects/Gymog/go/android-app/app/src/main/AndroidManifest.xml
+	android:minSdkVersion
+		INJECTED from /home/Projects/Gymog/go/android-app/app/src/main/AndroidManifest.xml

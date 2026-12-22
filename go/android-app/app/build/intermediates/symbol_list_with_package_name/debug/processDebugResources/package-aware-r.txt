@@ -1,0 +1,3 @@
+com.gymog.app
+mipmap gymog
+mipmap gymog_fg
