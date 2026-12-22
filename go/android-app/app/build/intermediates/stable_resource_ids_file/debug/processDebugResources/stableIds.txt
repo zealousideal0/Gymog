@@ -1,0 +1,2 @@
+com.gymog.app:mipmap/gymog_fg = 0x7f010001
+com.gymog.app:mipmap/gymog = 0x7f010000

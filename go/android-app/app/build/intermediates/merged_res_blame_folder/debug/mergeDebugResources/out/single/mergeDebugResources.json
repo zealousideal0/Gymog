@@ -1,0 +1,18 @@
+[
+    {
+        "merged": "/tmp/gradle-home/daemon/9.9.3/com.gymog.app-debug-4:/mipmap-xxxhdpi_gymog_fg.png.flat",
+        "source": "/tmp/gradle-home/daemon/9.9.3/com.gymog.app-main-6:/mipmap-xxxhdpi/gymog_fg.png"
+    },
+    {
+        "merged": "/tmp/gradle-home/daemon/9.9.3/com.gymog.app-debug-4:/mipmap-xxxhdpi_gymog.png.flat",
+        "source": "/tmp/gradle-home/daemon/9.9.3/com.gymog.app-main-6:/mipmap-xxxhdpi/gymog.png"
+    },
+    {
+        "merged": "/tmp/gradle-home/daemon/9.9.3/com.gymog.app-debug-4:/mipmap-anydpi-v26_gymog.xml.flat",
+        "source": "/tmp/gradle-home/daemon/9.9.3/com.gymog.app-main-6:/mipmap-anydpi-v26/gymog.xml"
+    },
+    {
+        "merged": "/tmp/gradle-home/daemon/9.9.3/com.gymog.app-debug-4:/mipmap-xxxhdpi_gymog_round.png.flat",
+        "source": "/tmp/gradle-home/daemon/9.9.3/com.gymog.app-main-6:/mipmap-xxxhdpi/gymog_round.png"
+    }
+]

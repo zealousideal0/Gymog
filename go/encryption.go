@@ -3,6 +3,7 @@ package gymog
 import (
 	"encoding/base64"
 	"os"
+	"path/filepath"
 )
 
 func xor(data []byte, secret []byte) []byte {
@@ -13,13 +14,13 @@ func xor(data []byte, secret []byte) []byte {
 	return out
 }
 
-func SaveKey(apiKey string, secret []byte) error {
+func SaveKey(apiKey string, secret []byte, baseDir string) error {
 	enc := base64.StdEncoding.EncodeToString(xor([]byte(apiKey), secret))
-	return os.WriteFile("key.dat", []byte(enc), 0600)
+	return os.WriteFile(filepath.Join(baseDir, "key.dat"), []byte(enc), 0600)
 }
 
-func LoadKey(secret []byte) (string, error) {
-	raw, err := os.ReadFile("key.dat")
+func LoadKey(secret []byte, baseDir string) (string, error) {
+	raw, err := os.ReadFile(filepath.Join(baseDir, "key.dat"))
 	if err != nil {
 		return "", err
 	}
